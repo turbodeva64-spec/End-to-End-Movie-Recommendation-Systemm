@@ -1,0 +1,159 @@
+<div class="results">
+  <center>
+    <h2 id="name" class="text-uppercase">{{ title }}</h2>
+  </center>
+</div>
+<br>
+
+<div id="mycontent">
+  <div id="mcontent">
+    <div class="poster-lg">
+      {% if poster %}
+      <img class="poster" style="border-radius: 40px; margin-left: 90px;" height="400" width="300" src="{{ poster }}" alt="{{ title }} poster">
+      {% else %}
+      <div class="poster poster-placeholder" style="border-radius: 40px; margin-left: 90px; height: 400px; width: 300px;">
+        <span>Poster Unavailable</span>
+      </div>
+      {% endif %}
+    </div>
+    <div class="poster-sm text-center">
+      {% if poster %}
+      <img class="poster" style="border-radius: 40px; margin-bottom: 5%;" height="400" width="300" src="{{ poster }}" alt="{{ title }} poster">
+      {% endif %}
+    </div>
+    <div id="details">
+      <br><br>
+      <h6 id="overview" style="color: white; max-width: 85%;">OVERVIEW: &nbsp;&nbsp;&nbsp;{{ overview }}</h6>
+      <h6 id="vote_average" style="color: white;">RATING: &nbsp;&nbsp;&nbsp;{{ vote_average }}/10 ({{ vote_count }} votes)</h6>
+      <h6 id="genres" style="color: white;">GENRE: &nbsp;&nbsp;&nbsp;{{ genres }}</h6>
+      <h6 id="date" style="color: white;">RELEASE DATE: &nbsp;&nbsp;&nbsp;{{ release_date }}</h6>
+      <h6 id="runtime" style="color: white;">RUNTIME: &nbsp;&nbsp;&nbsp;{{ runtime }}</h6>
+      <h6 id="status" style="color: white;">STATUS: &nbsp;&nbsp;&nbsp;{{ status }}</h6>
+    </div>
+  </div>
+</div>
+<br>
+
+{% for name, details in cast_details.items() %}
+<div class="modal fade" id="cast-modal-{{ details[0] }}" tabindex="-1" role="dialog" aria-labelledby="castModalLabel-{{ details[0] }}" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: #FAFA33; color: #181818;">
+        <h5 class="modal-title" id="castModalLabel-{{ details[0] }}">{{ name }}</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true" style="color: #181818;">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        {% if details[1] %}
+        <img class="profile-pic" src="{{ details[1] }}" alt="{{ name }} - profile" style="width: 250px; height: 400px; border-radius: 10px;" />
+        {% endif %}
+        <div style="margin-left: 20px;">
+          <p><strong>Birthday:</strong> {{ details[2] }}</p>
+          <p><strong>Place of Birth:</strong> {{ details[3] }}</p>
+          <p><strong>Biography:</strong></p>
+          <p>{{ details[4] }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% if casts|length > 0 %}
+<div class="movie" style="color: #E8E8E8;">
+  <center>
+    <h3>TOP CAST</h3>
+    <h5>(Click on the cast to know more)</h5>
+  </center>
+</div>
+
+<div class="movie-content">
+  {% for name, details in casts.items() %}
+  <div class="castcard card" style="width: 15rem;" title="Click to know more about {{ name }}" data-toggle="modal" data-target="#cast-modal-{{ details[0] }}">
+    <div class="imghvr">
+      {% if details[2] %}
+      <img class="card-img-top cast-img" id="{{ details[0] }}" height="360" width="240" alt="{{ name }} - profile" src="{{ details[2] }}">
+      {% else %}
+      <div class="card-img-top cast-placeholder">No Image</div>
+      {% endif %}
+      <figcaption class="fig">
+        <button class="card-btn btn btn-danger">Know More</button>
+      </figcaption>
+    </div>
+    <div class="card-body">
+      <h5 class="card-title">{{ name|title }}</h5>
+      <h5 class="card-title"><span style="color: #756969; font-size: 16px;">Character: {{ details[1]|title }}</span></h5>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<center>
+  <h2 style="color: white;">USER REVIEWS &amp; SENTIMENT ANALYSIS</h2>
+  {% if reviews %}
+  <div class="col-md-12" style="margin-top: 25px;">
+    <table class="table table-bordered" bordercolor="white" style="color: white;">
+      <thead>
+        <tr>
+          <th class="text-center" scope="col" style="width: 75%;">Comments</th>
+          <th class="text-center" scope="col">Sentiments</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for review, sentiment_label in reviews.items() %}
+        <tr style="background-color: #444444;">
+          <td>{{ review }}</td>
+          <td><center>{{ sentiment_label }}</center></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="color: #dcdcdc; margin: 15px 0;">
+    <p>
+      {% if review_status == 'invalid_imdb_id' %}
+      IMDb reviews require TMDB_API_KEY configuration to resolve the movie's IMDb ID.
+      {% elif review_status in ('http_error', 'network_error') %}
+      Live IMDb reviews are temporarily unavailable (network/rate-limit restriction).
+      {% else %}
+      No public IMDb user reviews were found for this title.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</center>
+
+{% if movie_cards|length > 0 %}
+<div class="movie" style="color: #E8E8E8;">
+  <center>
+    <h3>RECOMMENDED MOVIES FOR YOU</h3>
+    <h5>(Click any of the movies to get recommendation)</h5>
+  </center>
+</div>
+
+<div class="movie-content">
+  {% for card in movie_cards %}
+  <div class="card" style="width: 15rem;" title="{{ card.title }}" onclick="recommendcard(this)">
+    <div class="imghvr">
+      {% if card.poster %}
+      <img class="card-img-top" height="360" width="240" alt="{{ card.title }} - poster" src="{{ card.poster }}">
+      {% else %}
+      <div class="card-img-top poster-placeholder" style="height: 220px;">{{ card.title|title }}</div>
+      {% endif %}
+      <figcaption class="fig">
+        <button class="card-btn btn btn-danger">Click Me</button>
+      </figcaption>
+    </div>
+    <div class="card-body">
+      <h5 class="card-title">{{ card.title|title }}</h5>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

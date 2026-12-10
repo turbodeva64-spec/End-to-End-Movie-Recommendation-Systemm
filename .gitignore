@@ -1,0 +1,30 @@
+# Byte-compiled / Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.local
+
+# Logs & temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+htmlcov/
+.coverage
+coverage.xml

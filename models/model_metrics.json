@@ -1,0 +1,102 @@
+{
+  "generated_at_utc": "2026-12-10T09:08:47.353879+00:00",
+  "sklearn_version": "1.10.0",
+  "dataset": {
+    "raw_rows": 6918,
+    "deduplicated": true,
+    "used_rows": 1291,
+    "positive_rows": 732,
+    "negative_rows": 559,
+    "train_rows": 1032,
+    "test_rows": 259,
+    "vocabulary_size": 1690
+  },
+  "best_model": "LogisticRegression",
+  "best_metrics": {
+    "model_name": "LogisticRegression",
+    "accuracy": 0.973,
+    "precision": 0.9605,
+    "recall": 0.9932,
+    "f1_score": 0.9766,
+    "confusion_matrix": [
+      [
+        106,
+        6
+      ],
+      [
+        1,
+        146
+      ]
+    ]
+  },
+  "all_models": [
+    {
+      "model_name": "RandomForestClassifier",
+      "accuracy": 0.9614,
+      "precision": 0.9597,
+      "recall": 0.9728,
+      "f1_score": 0.9662,
+      "confusion_matrix": [
+        [
+          106,
+          6
+        ],
+        [
+          4,
+          143
+        ]
+      ]
+    },
+    {
+      "model_name": "LogisticRegression",
+      "accuracy": 0.973,
+      "precision": 0.9605,
+      "recall": 0.9932,
+      "f1_score": 0.9766,
+      "confusion_matrix": [
+        [
+          106,
+          6
+        ],
+        [
+          1,
+          146
+        ]
+      ]
+    },
+    {
+      "model_name": "SVC",
+      "accuracy": 0.9653,
+      "precision": 0.9481,
+      "recall": 0.9932,
+      "f1_score": 0.9701,
+      "confusion_matrix": [
+        [
+          104,
+          8
+        ],
+        [
+          1,
+          146
+        ]
+      ]
+    },
+    {
+      "model_name": "MultinomialNB",
+      "accuracy": 0.9382,
+      "precision": 0.9068,
+      "recall": 0.9932,
+      "f1_score": 0.9481,
+      "confusion_matrix": [
+        [
+          97,
+          15
+        ],
+        [
+          1,
+          146
+        ]
+      ]
+    }
+  ]
+}
