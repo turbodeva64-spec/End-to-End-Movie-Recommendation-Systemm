@@ -1,83 +1,368 @@
-# End-to-End Movie Recommendation System
+# 🎬 MovieMind — End-to-End Movie Recommendation System
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/downloads/)
-[![Flask](https://img.shields.io/badge/Framework-Flask%203.x-black.svg)](https://flask.palletsprojects.com/)
-[![scikit-learn](https://img.shields.io/badge/ML-scikit--learn-orange.svg)](https://scikit-learn.org/)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+\<p align="center">   \<strong>An intelligent movie discovery platform powered by Machine Learning, NLP, and content-based recommendation.\</strong> \</p>
 
-## 1. Project Overview
+\<p align="center">   \<img src="[https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.12-blue?logo=python\&logoColor=white)" alt="Python 3.12"/>   \<img src="[https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask](https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask)" alt="Flask"/>   \<img src="[https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn&logoColor=white](https://img.shields.io/badge/Machine%20Learning-Scikit--learn-orange?logo=scikitlearn\&logoColor=white)" alt="Scikit-learn"/>   \<img src="[https://img.shields.io/badge/NLP-TF--IDF-green](https://img.shields.io/badge/NLP-TF--IDF-green)" alt="NLP"/>   \<img src="[https://img.shields.io/badge/License-GPL--3.0-blue](https://img.shields.io/badge/License-GPL--3.0-blue)" alt="GPL-3.0"/> \</p>
 
-The **End-to-End Movie Recommendation System** is a full-stack machine learning web application that combines **content-based movie filtering** with **NLP-based user review sentiment analysis**. Given a movie title, the application recommends top-10 similar movies using vector space similarity over cast, director, and genre metadata, enriches the movie view with TMDB metadata (or an automatic offline dataset fallback), scrapes available IMDb user reviews, and classifies each review as positive (`Good`) or negative (`Bad`).
+\<p align="center">
+&#x20; \<a href="#-overview">Overview\</a> •
+&#x20; \<a href="#-features">Features\</a> •
+&#x20; \<a href="#-architecture">Architecture\</a> •
+&#x20; \<a href="#-machine-learning">Machine Learning\</a> •
+&#x20; \<a href="#-installation">Installation\</a> •
+&#x20; \<a href="#-evaluation">Evaluation\</a>
+\</p>
 
-## 2. Problem Statement
+---
 
-Streaming and movie catalogs contain thousands of titles, making manual discovery time-consuming. Furthermore, raw star ratings alone do not capture nuanced viewer feedback expressed in text reviews. Users benefit from an integrated system that recommends similar titles based on creative attributes (director, cast, genres) while summarizing the sentiment polarity of audience reviews.
+## 01. Project Overview
 
-## 3. Project Motivation
+**MovieMind** is an end-to-end movie recommendation web application that combines content-based filtering, Natural Language Processing (NLP), sentiment classification, and external movie metadata services to improve the movie discovery experience.
 
-- Demonstrate an end-to-end data science workflow spanning exploratory data analysis (EDA), text vectorization, supervised NLP classification, RESTful web serving, and automated testing.
-- Rectify common real-world engineering and ML pitfalls—including hardcoded local paths, exposed client-side API keys, data leakage in train/test splits, cross-version pickle incompatibilities, and brittle web scraping—into a reproducible, production-structured repository.
+Instead of relying exclusively on popularity or user ratings, the application analyzes movie characteristics to identify films with similar content. It also incorporates sentiment analysis to classify movie reviews into positive and negative categories.
 
-## 4. Objectives
+The project brings together the complete machine-learning application workflow:
 
-1. Deliver accurate top-10 content-based movie recommendations with normalized title matching and fuzzy fallback.
-2. Train and evaluate multiple binary sentiment classifiers on labeled movie reviews without train-test data leakage.
-3. Provide a responsive Flask + JavaScript web interface with autocomplete search, cast detail modals, and sentiment-labeled review tables.
-4. Ensure full offline resilience when optional external APIs (TMDB / IMDb) are unavailable or unconfigured.
+- Data loading, cleaning, and preprocessing.
+- Exploratory Data Analysis (EDA).
+- Text feature engineering.
+- Content-based recommendation.
+- Supervised sentiment classification.
+- Model evaluation and serialization.
+- Flask backend development.
+- Frontend integration.
+- External API communication.
+- Automated testing.
 
-## 5. Key Features
+**The objective:** Transform movie metadata and review text into an interactive application that helps users discover relevant films and understand audience sentiment.
 
-- **Content-Based Recommendations**: Vectorizes combined metadata (`director_name`, `actor_1_name`, `actor_2_name`, `actor_3_name`, `genres`) using `CountVectorizer` and computes row-wise cosine similarity across 6,010 movies (plus a secondary `TfidfVectorizer` recommender over the 4,803-row TMDB 5000 dataset).
-- **Title Normalization & Fuzzy Matching**: Cleans 106 raw titles containing trailing non-breaking spaces (`\xa0`) and uses `difflib.get_close_matches` for typo-tolerant matching.
-- **Leak-Free Sentiment Classification**: Benchmarks `LogisticRegression`, `SVC`, `RandomForestClassifier`, and `MultinomialNB` on deduplicated reviews using TF-IDF features fit strictly on training data.
-- **Server-Side TMDB Proxy & Offline Fallback**: Keeps `TMDB_API_KEY` secure on the server (`os.getenv`), fetches cast and poster details concurrently via `ThreadPoolExecutor`, and falls back to `movies.csv` / `main_data.csv` offline metadata when no API key is configured.
-- **Resilient IMDb Review Scraping & Sentiment API**: Handles network errors, HTTP blocks, and missing IMDb IDs gracefully, and provides a direct `POST /api/sentiment` endpoint.
+## 02. Key Features
 
-## 6. Technologies and Frameworks
+| Capability                      | Implementation                        |
+| ------------------------------- | ------------------------------------- |
+| Content-based recommendations   | CountVectorizer and cosine similarity |
+| TF-IDF recommendation           | Metadata-based TF-IDF similarity      |
+| Movie title matching            | Fuzzy matching with `difflib`         |
+| Review sentiment classification | Trained supervised ML classifier      |
+| Model comparison                | Four classification algorithms        |
+| Movie metadata                  | TMDB API integration                  |
+| Review retrieval                | IMDb review scraping                  |
+| Offline metadata fallback       | Locally stored movie datasets         |
+| Interactive interface           | Flask, JavaScript, HTML, CSS          |
+| Automated testing               | Pytest                                |
 
-- **Backend & Web**: Python 3.12, Flask 3.x, Gunicorn, Jinja2, python-dotenv
-- **Machine Learning & NLP**: scikit-learn, NumPy, SciPy, Pandas, NLTK (`ENGLISH_STOP_WORDS` fallback)
-- **Web Scraping & HTTP**: Requests, BeautifulSoup4, lxml
-- **Frontend**: HTML5, CSS3, Bootstrap 4, jQuery 3.5, `@tarekraafat/autocomplete.js`
-- **Testing & Containerization**: Pytest, Docker
+### Movie Recommendation
 
-## 7. System Architecture
+- Find movies related to a selected title.
+- Compare movie metadata using numerical text representations.
+- Rank recommendations by cosine similarity.
+- Return up to 10 similar movie titles.
+- Handle imperfect title searches through fuzzy matching.
 
-```text
-Browser UI (home.html + autocomplete.js + recommend.js)
-   │
-   ├── GET  /                    ──► Autocomplete movie suggestions (5,975 unique titles)
-   ├── POST /api/movie-bundle    ──► ContentBasedRecommender (CountVectorizer + Cosine Similarity)
-   │                                    └── TMDBClient (server-side) OR local movies.csv fallback
-   ├── POST /recommend           ──► IMDb Scraper + SentimentAnalyzer (TF-IDF + LogisticRegression)
-   │                                    └── Renders recommend.html fragment
-   ├── POST /similarity          ──► Returns "---"-delimited top-10 similar titles
-   ├── POST /api/sentiment       ──► Direct JSON sentiment classification endpoint
-   └── GET  /health              ──► Health check & indexed dataset status
+### Sentiment Analysis
+
+- Process movie review text.
+- Transform text using a fitted TF-IDF vectorizer.
+- Predict positive or negative sentiment.
+- Use a serialized machine-learning model for inference.
+- Compare multiple classifiers using standard evaluation metrics.
+
+### Movie Information Retrieval
+
+- Retrieve movie information through TMDB.
+- Retrieve available movie reviews through an IMDb scraping service.
+- Use local datasets as fallback sources for supported information.
+
+---
+
+## 03. Application Preview
+
+> Replace the placeholders below with screenshots of the actual running application.
+
+\<p align="center">
+&#x20; \<img src="docs/assets/home-page.png" width="85%" alt="MovieMind home page"/>
+&#x20; \<br/>
+&#x20; \<em>Home page — movie discovery interface\</em>
+\</p>
+
+\<p align="center">
+&#x20; \<img src="docs/assets/recommendations.png" width="85%" alt="Movie recommendations"/>
+&#x20; \<br/>
+&#x20; \<em>Recommendation results — similar movie discovery\</em>
+\</p>
+
+\<p align="center">
+&#x20; \<img src="docs/assets/movie-details.png" width="85%" alt="Movie details and sentiment"/>
+&#x20; \<br/>
+&#x20; \<em>Movie information and review sentiment\</em>
+\</p>
+
+---
+
+## 04. System Architecture
+
+The application uses a modular architecture that separates the presentation layer, Flask application, machine-learning components, data processing, and external services.
+
+```mermaid
+flowchart TB
+    U[User] --> UI[Frontend Interface]
+    UI --> APP[Flask Application]
+
+    APP --> ROUTES[Application Routes]
+
+    ROUTES --> REC[Recommendation Engine]
+    ROUTES --> SENT[Sentiment Engine]
+    ROUTES --> SERVICE[External Services]
+
+    REC --> DATA[Movie Metadata]
+    DATA --> COUNT[CountVectorizer]
+    COUNT --> COS[Cosine Similarity]
+    COS --> RESULTS[Top 10 Recommendations]
+
+    SENT --> REVIEW[Review Text]
+    REVIEW --> TFIDF[TF-IDF Vectorizer]
+    TFIDF --> MODEL[Trained Classifier]
+    MODEL --> PRED[Sentiment Prediction]
+
+    SERVICE --> TMDB[TMDB API]
+    SERVICE --> IMDB[IMDb Review Scraper]
+    SERVICE --> LOCAL[Local Data Fallback]
+
+    RESULTS --> RESPONSE[Application Response]
+    PRED --> RESPONSE
+    TMDB --> RESPONSE
+    IMDB --> RESPONSE
+    LOCAL --> RESPONSE
+
+    RESPONSE --> UI
 ```
 
-See [ARCHITECTURE.md](docs/technical-documentation/ARCHITECTURE.md) for detailed component design.
+### Request Lifecycle
 
-## 8. Complete Folder Structure
+1. A user searches for a movie through the frontend.
+2. JavaScript sends a request to the Flask backend.
+3. The backend identifies the requested operation.
+4. The recommendation engine computes movie similarity, or the sentiment engine processes review text.
+5. Movie information is retrieved through external services or local fallback datasets where applicable.
+6. Flask returns the result to the frontend.
+7. The interface presents the available recommendations and movie information.
+
+---
+
+## 05. Machine Learning
+
+The project contains two primary machine-learning workflows.
+
+### A. Content-Based Movie Recommendation
+
+**Implementation:** `src/models/recommender.py`
+
+The recommendation system uses movie metadata to identify films with similar characteristics.
+
+It includes two recommendation implementations.
+
+#### 1. CountVectorizer-Based Recommender
+
+The primary application recommender is implemented through the `ContentBasedRecommender` class.
+
+It uses the combined `comb` feature from `main_data.csv`.
+
+The feature represents available movie information such as:
+
+- Director
+- Main cast members
+- Genres
+- Other combined metadata
+
+**Processing workflow:**
 
 ```text
-End-to-End-Movie-Recommendation-System/
+Movie Metadata
+      |
+      v
+Text Preprocessing
+      |
+      v
+Combined Movie Features
+      |
+      v
+CountVectorizer
+      |
+      v
+Document-Term Matrix
+      |
+      v
+Cosine Similarity
+      |
+      v
+Similarity Ranking
+      |
+      v
+Top 10 Recommendations
+```
+
+The CountVectorizer converts movie descriptions into numerical word-frequency vectors.
+
+Cosine similarity measures the angle between two vectors:
+
+[
+\operatorname{cosine}(A,B)=
+\frac{A\cdot B}{|A||B|}
+]
+
+A higher similarity score indicates greater overlap in the represented metadata.
+
+The system also uses `difflib` to help identify movie titles when the user's search does not exactly match a stored title.
+
+#### 2. TF-IDF-Based Recommender
+
+The repository also contains a `TmdbTfidfRecommender` implementation.
+
+It uses `TfidfVectorizer` to process richer movie metadata:
+
+- Genres
+- Keywords
+- Tagline
+- Cast
+- Director
+
+TF-IDF assigns weights to terms based on their importance within the dataset.
+
+This helps distinguish informative terms from terms that appear frequently across many movies.
+
+The resulting vectors are compared using cosine similarity.
+
+**Implementation distinction:** The CountVectorizer-based recommender is the primary recommendation path used by the application. The TF-IDF implementation is an additional recommendation capability and metadata-processing workflow.
+
+### B. Sentiment Analysis
+
+**Training:** `src/models/train_sentiment.py`
+
+**Inference:** `src/models/sentiment.py`
+
+The sentiment analysis component classifies movie reviews into positive and negative sentiment categories.
+
+#### NLP Pipeline
+
+```text
+Raw Movie Reviews
+        |
+        v
+Data Cleaning
+        |
+        v
+Duplicate Removal
+        |
+        v
+Train-Test Split
+        |
+        v
+TF-IDF Feature Extraction
+        |
+        v
+Classifier Training
+        |
+        v
+Model Evaluation
+        |
+        v
+Best Model Selection
+        |
+        v
+Model Serialization
+        |
+        v
+Sentiment Prediction
+```
+
+#### Algorithms Compared
+
+| Algorithm                 | Description                       |
+| ------------------------- | --------------------------------- |
+| Logistic Regression       | Linear classification model       |
+| Support Vector Classifier | Maximum-margin classification     |
+| Random Forest             | Ensemble of decision trees        |
+| Multinomial Naive Bayes   | Probabilistic text classification |
+
+The training pipeline selects the classifier using F1-score, with accuracy as the tie-breaker.
+
+The selected classifier and fitted vectorizer are serialized for use by the Flask application.
+
+Model artifacts:
+
+```text
+models/
+├── sentiment_model.pkl
+├── tfidf_vectorizer.pkl
+└── model_metrics.json
+```
+
+---
+
+## 06. Technology Stack
+
+### Backend and Programming
+
+- Python 3.12
+- Flask
+- Requests
+- BeautifulSoup4
+
+### Machine Learning and NLP
+
+- Scikit-learn
+- Pandas
+- NumPy
+- SciPy
+- NLTK
+- CountVectorizer
+- TfidfVectorizer
+- Cosine Similarity
+- Logistic Regression
+- Support Vector Classifier
+- Random Forest
+- Multinomial Naive Bayes
+
+### Frontend
+
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap
+- jQuery
+- Jinja2
+
+### External Services and Tools
+
+- TMDB API
+- IMDb review retrieval
+- Pickle
+- Pytest
+- Docker
+- Gunicorn
+- Git and GitHub
+
+---
+
+## 07. Repository Structure
+
+```text
+End-to-End-Movie-Recommendation-Systemm/
+│
+├── app.py
 ├── README.md
-├── LICENSE
-├── .gitignore
-├── .dvcignore
-├── .env.example
-├── Dockerfile
 ├── requirements.txt
 ├── requirements-dev.txt
+├── Dockerfile
 ├── pytest.ini
-├── app.py
+├── .env.example
 │
 ├── data/
 │   ├── raw/
 │   │   ├── main_data.csv
 │   │   ├── movies.csv
 │   │   └── reviews.txt
+│   │
 │   └── processed/
 │
 ├── models/
@@ -91,215 +376,438 @@ End-to-End-Movie-Recommendation-System/
 │   └── Sentimental_Analysis_on_Reviews.ipynb
 │
 ├── src/
-│   ├── __init__.py
 │   ├── config.py
+│   │
 │   ├── data/
-│   │   ├── __init__.py
 │   │   └── loader.py
+│   │
 │   ├── models/
-│   │   ├── __init__.py
 │   │   ├── recommender.py
-│   │   ├── sentiment.py
-│   │   └── train_sentiment.py
+│   │   ├── train_sentiment.py
+│   │   └── sentiment.py
+│   │
 │   ├── services/
-│   │   ├── __init__.py
-│   │   ├── imdb_scraper.py
-│   │   └── tmdb_client.py
+│   │   ├── tmdb_client.py
+│   │   └── imdb_scraper.py
+│   │
 │   └── utils/
-│       ├── __init__.py
 │       └── text_processing.py
-│
-├── static/
-│   ├── autocomplete.js
-│   ├── recommend.js
-│   ├── style.css
-│   └── image.jpg
-│
-├── templates/
-│   ├── home.html
-│   └── recommend.html
 │
 ├── scripts/
 │   ├── train_models.py
 │   └── verify_pipeline.py
 │
 ├── tests/
-│   ├── __init__.py
 │   ├── test_app.py
 │   ├── test_data_loader.py
 │   ├── test_recommender.py
 │   ├── test_sentiment.py
 │   └── test_services.py
 │
+├── templates/
+│   ├── home.html
+│   └── recommend.html
+│
+├── static/
+│   ├── style.css
+│   ├── autocomplete.js
+│   ├── recommend.js
+│   └── image.jpg
+│
 ├── docs/
 │   ├── technical-documentation/
-│   │   ├── ARCHITECTURE.md
-│   │   └── original_README.md
 │   └── reports/
-│       └── TECHNICAL_AUDIT_REPORT.pdf
 │
 └── resume/
-    ├── Divahar_Rajamani_Movie_Recommendation_Resume.pdf
-    └── Divahar_Rajamani_Movie_Recommendation_Resume.docx
 ```
 
-## 9. Project Workflow
+### Important Modules
 
-1. **Data Loading & Cleaning (`src/data/loader.py`)**: Load `main_data.csv`, `movies.csv`, and `reviews.txt`; normalize non-breaking spaces in movie titles and deduplicate exact duplicate comments before sentiment training.
-2. **Model Training (`scripts/train_models.py`)**: Split deduplicated reviews (80/20 stratified), fit `TfidfVectorizer` on `X_train` only, train 4 candidate classifiers, and persist the top-performing model and metrics JSON.
-3. **Recommendation & Enrichment (`app.py`)**: Serve autocomplete suggestions, compute top-10 similar titles via cosine similarity, enrich metadata via TMDB (or offline fallback), and classify IMDb reviews.
-4. **Testing & Verification (`tests/`)**: Validate data cleaning, recommender accuracy/edge cases, leak-free training, mocked TMDB/IMDb service resilience, and Flask endpoints.
+| File                            | Responsibility                            |
+| ------------------------------- | ----------------------------------------- |
+| `app.py`                        | Flask application and HTTP routes         |
+| `src/config.py`                 | Application and environment configuration |
+| `src/data/loader.py`            | Dataset loading and preprocessing         |
+| `src/models/recommender.py`     | Movie recommendation algorithms           |
+| `src/models/train_sentiment.py` | Sentiment model training                  |
+| `src/models/sentiment.py`       | Sentiment model inference                 |
+| `src/services/tmdb_client.py`   | TMDB API integration                      |
+| `src/services/imdb_scraper.py`  | IMDb review retrieval                     |
+| `src/utils/text_processing.py`  | Text and metadata utilities               |
+| `scripts/train_models.py`       | Model training workflow                   |
+| `scripts/verify_pipeline.py`    | Pipeline verification                     |
 
-## 10. Methodology & Algorithms
+---
 
-### Content-Based Recommendation
-- **Primary (`ContentBasedRecommender`)**: Transforms `main_data.csv['comb']` (concatenated director, top 3 actors, and space-separated genres) into term-frequency vectors via `CountVectorizer`. For a queried movie index $i$, cosine similarity is computed row-wise against the sparse matrix:
-  $$\text{sim}(i, j) = \frac{\mathbf{v}_i \cdot \mathbf{v}_j}{\|\mathbf{v}_i\| \, \|\mathbf{v}_j\|}$$
-  The top 10 highest-scoring distinct titles (excluding the query itself) are returned.
-- **Secondary (`TmdbTfidfRecommender`)**: Applies `TfidfVectorizer` over `genres`, `keywords`, `tagline`, `cast`, and `director` from `movies.csv` with `difflib.get_close_matches` lookup.
+## 08. Dataset Information
 
-### Sentiment Analysis
-- **Vectorization**: `TfidfVectorizer(use_idf=True, lowercase=True, strip_accents="ascii", stop_words=...)` fit strictly on the training split (`1,032` samples, `1,690` vocabulary terms).
-- **Model Selection**: Compares `LogisticRegression`, linear `SVC`, `RandomForestClassifier`, and `MultinomialNB` on the `259` held-out test reviews using Accuracy, Precision, Recall, and F1-Score.
+The project uses three principal datasets.
 
-## 11. Dataset Information
+| Dataset         | Description                                              |           Records |
+| --------------- | -------------------------------------------------------- | ----------------: |
+| `main_data.csv` | Movie titles, directors, cast, genres, combined features |             6,010 |
+| `movies.csv`    | TMDB 5000 movie metadata                                 |             4,803 |
+| `reviews.txt`   | Movie review text and sentiment labels                   | 6,918 parsed rows |
 
-| Dataset | File | Records | Columns / Format | Notes |
-|---|---|---|---|---|
-| Primary Movie Features | `data/raw/main_data.csv` | 6,010 rows (5,975 unique normalized titles) | 7 categorical columns (`director_name`, `actor_1_name`, `actor_2_name`, `actor_3_name`, `genres`, `movie_title`, `comb`) | 106 raw titles contained trailing `\xa0` whitespace; cleaned at load time |
-| TMDB 5000 Metadata | `data/raw/movies.csv` | 4,803 rows | 24 columns (`title`, `genres`, `keywords`, `tagline`, `cast`, `director`, `overview`, `vote_average`, etc.) | Used by `TmdbTfidfRecommender` and offline metadata fallback |
-| Labeled Movie Reviews | `data/raw/reviews.txt` | 6,918 parsed rows (`1,291` unique after deduplication) | Tab-separated binary label (`1` / `0`) and review text | Deduplicated set contains `732` positive (`1`) and `559` negative (`0`) reviews |
+### Dataset Processing
 
-## 12. Installation & Dependency Setup
+The data-loading and preparation pipeline includes:
+
+- Loading raw CSV and text datasets.
+- Handling missing values.
+- Normalizing movie titles.
+- Removing duplicate reviews.
+- Parsing movie metadata.
+- Preparing combined text features.
+- Converting review text into numerical features.
+
+After duplicate removal, the sentiment dataset contains **1,291 unique reviews**.
+
+### Dataset References
+
+- [TMDB](https://www.themoviedb.org/)
+- [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata)
+
+Dataset ownership and redistribution rights remain subject to their respective terms and licenses.
+
+---
+
+## 09. Model Evaluation
+
+The sentiment classifiers are evaluated using four standard classification metrics:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+
+### Experimental Results
+
+| Model                     |   Accuracy | Precision | Recall |   F1-score |
+| ------------------------- | ---------: | --------: | -----: | ---------: |
+| **Logistic Regression**   | **97.30%** |    96.05% | 99.32% | **97.66%** |
+| Support Vector Classifier |     96.53% |    94.81% | 99.32% |     97.01% |
+| Random Forest             |     96.14% |    95.97% | 97.28% |     96.62% |
+| Multinomial Naive Bayes   |     93.82% |    90.68% | 99.32% |     94.81% |
+
+### Best Model: Logistic Regression
+
+Logistic Regression achieved the highest F1-score among the evaluated classifiers and was selected by the training pipeline.
+
+### Evaluation Dataset
+
+| Dataset split        | Samples |
+| -------------------- | ------: |
+| Total unique reviews |   1,291 |
+| Training set         |   1,032 |
+| Testing set          |     259 |
+
+Class distribution:
+
+| Sentiment | Samples |
+| --------- | ------: |
+| Positive  |     732 |
+| Negative  |     559 |
+
+### Interpreting the Results
+
+The reported results are based on a single 80/20 train-test split of a relatively small review dataset.
+
+They demonstrate performance on this particular experimental split, not guaranteed performance on arbitrary real-world movie reviews.
+
+Further validation using stratified cross-validation, independent review datasets, and probability calibration would strengthen the reliability of these results.
+
+---
+
+## 10. Installation and Setup
+
+Follow the instructions below to run the project locally.
+
+### Prerequisites
+
+- Python 3.12
+- Git
+- pip
+- A TMDB API key for external movie metadata retrieval
+
+### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/turbodeva64-spec/End-to-End-Movie-Recommendation-System.git
-cd End-to-End-Movie-Recommendation-System
+git clone https://github.com/turbodeva64-spec/End-to-End-Movie-Recommendation-Systemm.git
 
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux / macOS:
-# source .venv/bin/activate
+cd End-to-End-Movie-Recommendation-Systemm
+```
+
+### Step 2: Create a Virtual Environment
+
+**Windows**
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+**Linux / macOS**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
 
 pip install -r requirements.txt
-# Optional (for running tests and regenerating PDF/DOCX reports):
+```
+
+For development dependencies:
+
+```bash
 pip install -r requirements-dev.txt
 ```
 
-## 13. Environment Configuration
+### Step 4: Configure Environment Variables
 
-Copy `.env.example` to `.env` and configure your TMDB v3 API key if online poster/cast enrichment is desired:
+Copy the example configuration:
 
 ```bash
 cp .env.example .env
 ```
 
+On Windows, create `.env` manually if the `cp` command is unavailable.
+
+Add the following configuration:
+
 ```env
-TMDB_API_KEY=your_tmdb_v3_api_key_here
-FLASK_HOST=0.0.0.0
+TMDB_API_KEY=your_tmdb_api_key
+
+FLASK_HOST=127.0.0.1
 PORT=5000
-FLASK_DEBUG=false
-REQUEST_TIMEOUT=8.0
+FLASK_DEBUG=True
+
+REQUEST_TIMEOUT=10
 ```
 
-> **Note:** If `TMDB_API_KEY` is omitted or left unset, the application automatically runs in **Offline Metadata Mode**, using `movies.csv` and `main_data.csv` for recommendations and movie metadata.
+Obtain an API key from [The Movie Database](https://www.themoviedb.org/).
 
-## 14. Execution Instructions
+**Security:** Never commit your actual `.env` file or publish private API credentials.
 
-### 1. Train the Sentiment Model
+### Step 5: Run the Application
+
+```bash
+python app.py
+```
+
+Open:
+
+```text
+http://127.0.0.1:5000
+```
+
+The Flask application should now be accessible locally.
+
+---
+
+## 11. Model Training and Pipeline Verification
+
+The repository contains scripts for training and verifying the ML pipeline.
+
+### Train Models
+
 ```bash
 python scripts/train_models.py
 ```
 
-### 2. Run the End-to-End Verification Script
+The sentiment training implementation is located in:
+
+```text
+src/models/train_sentiment.py
+```
+
+The training pipeline compares multiple classifiers, selects the best-performing model, and saves the serialized artifacts.
+
+### Verify the Pipeline
+
 ```bash
 python scripts/verify_pipeline.py
 ```
 
-### 3. Start the Flask Web Application
-```bash
-python app.py
-```
-Open `http://127.0.0.1:5000` in your browser.
+**Note:** Running the training workflow may replace existing model artifacts. Preserve backups if you need to retain the currently supplied models.
 
-### 4. Run with Docker
-```bash
-docker build -t movie-recommendation-system .
-docker run -p 5000:5000 --env-file .env movie-recommendation-system
-```
+---
 
-## 15. Testing Instructions
+## 12. API Reference
 
-Run the automated test suite (`pytest`):
+The Flask application exposes the following routes:
+
+| Endpoint            | Method | Description                 |
+| ------------------- | ------ | --------------------------- |
+| `/`                 | GET    | Application entry point     |
+| `/home`             | GET    | Home page                   |
+| `/health`           | GET    | Health check                |
+| `/similarity`       | POST   | Movie similarity operation  |
+| `/api/movie-bundle` | POST   | Movie information retrieval |
+| `/recommend`        | POST   | Recommendation request      |
+| `/api/sentiment`    | POST   | Sentiment prediction        |
+
+The frontend communicates with these routes through JavaScript requests.
+
+For the exact request parameters, response formats, and validation rules, refer to the route implementations in `app.py` and the frontend JavaScript files.
+
+---
+
+## 13. Testing
+
+Automated tests are included using Pytest.
+
+Run all tests:
 
 ```bash
 pytest
 ```
 
-## 16. Example Inputs and Outputs
+Run with verbose output:
 
-### Recommendation Query (`POST /similarity`)
-- **Input:** `name=Avatar`
-- **Top 5 Returned Titles:** `aliens`, `mystery men`, `deep rising`, `dragonball: evolution`, `terminator 2: judgment day`
+```bash
+pytest -v
+```
 
-### Sentiment Prediction (`POST /api/sentiment`)
-- **Input:** `{"review": "The movie was awesome and I loved it."}`
-- **Output:** `{"confidence": 0.9911, "label": "Good", "prediction": 1}`
+Run an individual test module:
 
-- **Input:** `{"review": "Boring plot, terrible acting, complete waste of time."}`
-- **Output:** `{"confidence": 0.794, "label": "Bad", "prediction": 0}`
+```bash
+pytest tests/test_recommender.py -v
+```
 
-## 17. Verified Results and Evaluation Metrics
+### Test Coverage Areas
 
-All metrics below were measured on the **deduplicated, leak-free** 80/20 stratified split of `reviews.txt` (`1,032` training / `259` test reviews; `scikit-learn==1.10.0`, `random_state=42`, stored in [`models/model_metrics.json`](models/model_metrics.json)):
-
-| Model | Accuracy | Precision | Recall | F1-Score | Confusion Matrix `[[TN, FP], [FN, TP]]` |
-|---|---|---|---|---|---|
-| **LogisticRegression (Selected)** | **0.9730** | **0.9605** | **0.9932** | **0.9766** | `[[106, 6], [1, 146]]` |
-| SVC (linear kernel) | 0.9653 | 0.9481 | 0.9932 | 0.9701 | `[[104, 8], [1, 146]]` |
-| RandomForestClassifier | 0.9614 | 0.9597 | 0.9728 | 0.9662 | `[[106, 6], [4, 143]]` |
-| MultinomialNB | 0.9382 | 0.9068 | 0.9932 | 0.9481 | `[[97, 15], [1, 146]]` |
-
-## 18. Visualization & Documentation Artifacts
-
-- **Notebooks**: Rectified EDA, TF-IDF Recommender, and Leak-Free Sentiment Analysis notebooks in [`notebooks/`](notebooks/).
-- **Technical Audit Report**: [`docs/reports/TECHNICAL_AUDIT_REPORT.pdf`](docs/reports/TECHNICAL_AUDIT_REPORT.pdf)
-- **Project-Specific Resume**: [`resume/Divahar_Rajamani_Movie_Recommendation_Resume.pdf`](resume/Divahar_Rajamani_Movie_Recommendation_Resume.pdf) and [DOCX](resume/Divahar_Rajamani_Movie_Recommendation_Resume.docx)
-
-## 19. Limitations
-
-- **Narrow Sentiment Corpus Vocabulary**: `reviews.txt` contains 1,291 unique sentences concentrated around a small set of titles (*The Da Vinci Code*, *Harry Potter*, *Mission Impossible*, *Brokeback Mountain*), yielding a 1,690-term vocabulary; out-of-domain adjectives not seen during training receive weaker or neutral-leaning probabilities.
-- **Content-Based Cold Start**: Recommendations rely solely on static metadata (director, top 3 cast, genres) without collaborative user-rating signals.
-- **IMDb Scraping Fragility**: Live IMDb HTML pages may block automated HTTP requests or alter DOM markup; the scraper catches failures gracefully rather than crashing.
-- **Title Ambiguity for Remakes**: `main_data.csv` does not include release year, so duplicate titles (e.g., *Aladdin*, *Dune*) resolve to the first indexed entry.
-
-## 20. Future Improvements
-
-- Train the sentiment classifier on a larger, multi-domain movie review corpus (e.g., IMDb 50k reviews) or fine-tuned transformer embeddings.
-- Incorporate release years and TMDB IDs into `main_data.csv` to disambiguate remakes.
-- Add hybrid collaborative filtering when user interaction/rating logs are available.
-- Replace direct IMDb HTML scraping with official APIs or licensed review datasets.
-
-## 21. Contributing
-
-1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/your-feature`).
-3. Add or update unit tests in `tests/` and verify `pytest` passes.
-4. Commit your changes and open a Pull Request.
-
-## 22. License
-
-Distributed under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE) for details.
+- Flask application routes.
+- Dataset loading and preprocessing.
+- Recommendation functionality.
+- Sentiment classification.
+- External service integrations.
 
 ---
 
-### About the Author
+## 14. Engineering Considerations and Limitations
 
-**Divahar Rajamani**  
-BSc Data Science Student
+A machine-learning application should be evaluated not only by its reported metrics but also by its data quality, operational reliability, and ability to generalize.
 
-GitHub: turbodeva64-spec
+The current implementation has several limitations worth acknowledging:
 
-LinkedIn:  
-https://www.linkedin.com/in/divahar-rajamani-193b87419
+**1. Content-based recommendations**
+
+The primary recommendation engine relies on movie metadata. It does not learn user preferences from watch history, ratings, or collaborative interaction data.
+
+**2. Dataset size**
+
+The sentiment classifier uses 1,291 unique reviews after duplicate removal. A larger and more diverse dataset would improve the evaluation of generalization.
+
+**3. Evaluation methodology**
+
+The reported classification metrics come from a single train-test split. Cross-validation and external testing have not been established.
+
+**4. Metadata quality**
+
+Recommendation quality depends on the availability and completeness of movie metadata.
+
+**5. External dependencies**
+
+TMDB access depends on API availability and credentials. IMDb scraping can be affected by website changes, request restrictions, and access limitations.
+
+**6. Ambiguous movie titles**
+
+Movies with identical titles may need additional identifiers, such as release year or TMDB ID, to ensure accurate selection.
+
+These are areas for further engineering work rather than capabilities that should be assumed to be solved.
+
+---
+
+## 15. Future Development Roadmap
+
+The following improvements could extend the application beyond its current content-based architecture.
+
+| Priority | Improvement                  | Expected Benefit                                      |
+| -------- | ---------------------------- | ----------------------------------------------------- |
+| High     | Hybrid recommendation engine | Combine content similarity with collaborative signals |
+| High     | Larger sentiment dataset     | Improve model robustness                              |
+| High     | Cross-validation             | More reliable performance estimation                  |
+| High     | TMDB ID-based matching       | Resolve ambiguous movie titles                        |
+| Medium   | User accounts and watchlists | Support persistent preferences                        |
+| Medium   | Personalized recommendations | Adapt suggestions to user behavior                    |
+| Medium   | Advanced NLP models          | Explore contextual sentiment understanding            |
+| Medium   | API documentation            | Improve developer usability                           |
+| Medium   | CI/CD automation             | Automate quality checks                               |
+| Future   | Production deployment        | Improve availability and scalability                  |
+
+---
+
+## 16. Contributing
+
+Contributions and suggestions are welcome.
+
+To contribute:
+
+1. Fork the repository.
+2. Create a feature branch.
+
+```bash
+git checkout -b feature/your-feature-name
+```
+
+3. Implement your changes.
+4. Run the tests.
+
+```bash
+pytest -v
+```
+
+5. Commit your changes.
+
+```bash
+git commit -m "Add: describe your feature"
+```
+
+6. Push the branch.
+
+```bash
+git push origin feature/your-feature-name
+```
+
+7. Open a Pull Request.
+
+---
+
+## 17. License
+
+This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**.
+
+See the [LICENSE](LICENSE) file for complete terms and conditions.
+
+---
+
+## 18. Acknowledgements
+
+- [The Movie Database (TMDB)](https://www.themoviedb.org/) for movie metadata services.
+- [Scikit-learn](https://scikit-learn.org/) for machine-learning tools.
+- [Flask](https://flask.palletsprojects.com/) for the web application framework.
+- The creators and maintainers of the datasets used in this project.
+
+---
+
+## About the Project
+
+**MovieMind — End-to-End Movie Recommendation System**
+
+A practical implementation of machine learning, natural language processing, and full-stack application development.
+
+**Repository:** [GitHub — End-to-End Movie Recommendation System](https://github.com/turbodeva64-spec/End-to-End-Movie-Recommendation-Systemm)
+
+\<p align="center">
+&#x20; \<strong>Built with Python · Machine Learning · NLP · Flask\</strong>
+\</p>
+
+\<p align="center">
+&#x20; ⭐ If you find this project useful, consider starring the repository.
+\</p>
